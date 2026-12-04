@@ -21,9 +21,7 @@ class Casilla:
         
     # Metodo que devuelve que imagen corresponde a la casilla en función del tipo de casilla
     def imagen_casilla(self):
-        if self.tipo_casilla == 0: # Suelo normal
-            imagen = (1, 0, 0, self.TAMANO, self.TAMANO)
-        elif self.tipo_casilla == 1: # Encimera
+        if self.tipo_casilla == 1: # Encimera
             imagen = (1, 0, 16, self.TAMANO, self.TAMANO)
         elif self.tipo_casilla == 2: # Muro
             imagen = (1, 0, 32, self.TAMANO, self.TAMANO)
@@ -39,7 +37,18 @@ class Casilla:
             imagen = (1, 16, 64, self.TAMANO, self.TAMANO)
         elif self.tipo_casilla == 8: # Platos
             imagen = (1, 16, 80, self.TAMANO, self.TAMANO)
-        elif self.tipo_casilla == 9: 
-            imagen = (1, 0, 92, self.TAMANO, self.TAMANO)
-            
+        elif self.tipo_casilla == 9: # Tabla de cortar
+            imagen = (1, 48, 0, self.TAMANO, self.TAMANO)
+        elif self.tipo_casilla == 10: # Sartén
+            imagen = (1, 48, 16, self.TAMANO, self.TAMANO)
+        elif self.tipo_casilla == 11: # Batidora
+            imagen = (1, 48, 32, self.TAMANO, self.TAMANO)
+        elif self.tipo_casilla == 12: # Fregadero
+            imagen = (1, 48, 48, self.TAMANO, self.TAMANO)
+        elif self.tipo_casilla == 13: # Cubo de basura
+            imagen = (1, 48, 64, self.TAMANO, self.TAMANO)
+        elif self.tipo_casilla == 14: # Entrega
+            imagen = (1, 48, 80, self.TAMANO, self.TAMANO)
+        else: # Suelo normal
+            imagen = (1, 0, 0, self.TAMANO, self.TAMANO)
         return imagen

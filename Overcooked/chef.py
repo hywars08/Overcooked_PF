@@ -181,7 +181,7 @@ class Chef:
                 print("plato")
         else:
             if casilla_delante == 1: # Encimera
-                self.objeto = "ninguna"
+                
                 print("encimera")
                     
             

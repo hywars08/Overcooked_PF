@@ -27,9 +27,11 @@ class Plato(Item):
         self.contenido.extend(comida)
 
     def traspasar_a(self, otro_plato: "Plato"):
-        #Vuelca el contenido de este plato en otro.
+        # Vuelca el contenido de este plato en otro.
         if otro_plato is not self:
             otro_plato.cargar(self.vaciar())
+
+
 
         
 
