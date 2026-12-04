@@ -1,6 +1,4 @@
-
 from item import Item
-
 
 class Plato(Item):
     #Representa un plato y su __contenidocontenido.
@@ -32,6 +30,8 @@ class Plato(Item):
         #Vuelca el __contenidocontenido de este plato en otro.
         if otro_plato is not self:
             otro_plato.cargar(self.vaciar())
+
+        
 
 
     
