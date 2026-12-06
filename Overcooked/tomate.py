@@ -1,10 +1,7 @@
-
-from item import Item
-
+from ingrediente import Ingrediente
 
 # Representa un tomate entero, cortado o triturado.
-class Tomate(Item):
-
+class Tomate(Ingrediente):
     def __init__(self, x: int, y: int):
         super().__init__(x, y)
         self.cortado = False

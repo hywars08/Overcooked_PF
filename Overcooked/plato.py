@@ -1,6 +1,6 @@
-from item import Item
+from objeto import Objeto
 
-class Plato(Item):
+class Plato(Objeto):
     #Representa un plato y su __contenidocontenido.
 
     def __init__(self, x: int, y: int):

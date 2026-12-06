@@ -1,8 +1,7 @@
-from item import Item
-
+from objeto import Objeto
 
 # Representa una cebolla entera, cortada o triturada.
-class Cebolla(Item):
+class Cebolla(Objeto):
 
     def __init__(self, x: int, y: int):
         super().__init__(x, y)

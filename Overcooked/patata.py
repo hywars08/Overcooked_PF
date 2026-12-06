@@ -1,9 +1,7 @@
-
-from item import Item
-
+from objeto import Objeto
 
 # Representa una patata entera o cortada.
-class Patata(Item):
+class Patata(Objeto):
 
     def __init__(self, x: int, y: int):
         super().__init__(x, y)

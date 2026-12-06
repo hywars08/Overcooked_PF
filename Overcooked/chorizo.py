@@ -1,8 +1,7 @@
-from item import Item
-
+from objeto import Objeto
 
 # Representa un chorizo entero o cortado.
-class Chorizo(Item):
+class Chorizo(Objeto):
 
     def __init__(self, x: int, y: int):
         super().__init__(x, y)

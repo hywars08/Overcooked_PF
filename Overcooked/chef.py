@@ -1,11 +1,12 @@
 import pyxel 
-from plato import Plato 
+from objeto import Objeto
+from casilla import Casilla
+from factory import Factory
 
-class Chef:
+class Chef(Objeto):
     def __init__(self, x: int, y: int, jugador: str):
         # Índices donde se ubica el chef 
-        self.x = x 
-        self.y = y 
+        super().__init__(x, y)
 
         # Diferenciar los controles en función del jugador que sea.
         self.jugador = jugador
@@ -38,6 +39,7 @@ class Chef:
         # Imagen por defecto del chef
         self.imagen = (0, 0, 0, 16, 16)
 
+        self.factory = Factory()
     @property
     def x(self) -> int:
         return self.__x
@@ -126,7 +128,7 @@ class Chef:
         # Comprobación de si tiene objeto
         if self.tiene_objeto():
             # El objeto es un plato
-             if isinstance(self.objeto, Plato):
+             if self.factory.es_plato(self.objeto):
                 # Filtrar el sprite del chef con el plato dependiendo de la dirección
                 if self.direccion == "arriba":
                     self.imagen = (0, 0, 16, 16, 16) # La imagen no cambia porque no se ve el plato desde atras
@@ -151,38 +153,43 @@ class Chef:
         pyxel.blt(self.x * casilla_pyxeles, 32 + self.y * casilla_pyxeles, *self.imagen, 8) # Sumar 32 píxeles superiores (hueco para el HUD)
     
     def tiene_objeto(self):
-        if self.objeto != "ninguno":
-            tiene_objeto = True
-        else:
-            tiene_objeto = False
-
-        return tiene_objeto
+        
+        return self.objeto is not None
 
     def que_objeto(self):
         return self.objeto
 
-
-    def interactuar(self, casilla_delante: int):
-        # Comprobar si tiene o no objeto
-        
+    def interactuar(self, casilla_delante: Casilla):
+        if casilla_delante is None:
+            pass
+    # 1. EL CHEF TIENE LAS MANOS VACÍAS
         if not self.tiene_objeto():
-            if casilla_delante == 3: # Caja de cebolla
-                print("cebolla")
-            elif casilla_delante == 4: # Caja de Huevos
-                print("huevo")
-            elif casilla_delante == 5: # Caja de Chorizo
-                print("chorizo")
-            elif casilla_delante == 6: # Caja de Tomates
-                print("tomate")
-            elif casilla_delante == 7: # Caja de Patatas
-                print("patata")
-            elif casilla_delante == 8: # Platos
-                self.objeto = Plato(self.x, self.y)
-                print("plato")
+            # Cajas de ingredientes y pila de platos (tipos 3 al 8)
+            if 3 <= casilla_delante.tipo_casilla <= 8:
+                self.objeto = self.factory.crear_objeto(casilla_delante.tipo_casilla, self.x, self.y)
+
+            # Recoger algo que ya esté apoyado en una encimera (1), tabla (9), sartén (10) o batidora (11)
+            elif casilla_delante.tipo_casilla in (1, 9, 10, 11) and casilla_delante.tiene_objeto():
+                self.objeto = casilla_delante.quitar_objeto()
+
+        # 2. EL CHEF LLEVA UN OBJETO EN LA MANO
         else:
-            if casilla_delante == 1: # Encimera
-                
-                print("encimera")
+            # Dejar el objeto (plato o ingrediente) en una encimera vacía (1)
+            if casilla_delante.tipo_casilla == 1 and not casilla_delante.tiene_objeto():
+                casilla_delante.poner_objeto(self.objeto)
+                self.objeto = None
+
+            # Cubo de basura (13): vaciar las manos (o vaciar el plato si lleva uno)
+            elif casilla_delante.tipo_casilla == 13:
+                if self.factory.es_plato(self.objeto):
+                    self.objeto.vaciar()  # Si quieres conservar el plato limpio
+                else:
+                    self.objeto = None
+
+            # Zona de entrega (14): entregar si lleva un plato
+            elif casilla_delante.tipo_casilla == 14 and self.factory.es_plato(self.objeto):
+                # Aquí luego llamarás a la lógica de comprobar comanda
+                self.objeto = None
                     
             
 
