@@ -29,4 +29,4 @@ class Ingrediente(Objeto):
         """Dibuja el ingrediente según si está en mano o en mesa y según su estado actual."""
         lugar = "mano" if en_mano else "mesa"
         sprite = self._sprites[lugar][self.estado]
-        pyxel.blt(x, y, *sprite, 8)
+        pyxel.blt(x + self.centrado_x, y + self.centrado_y, *sprite, 0)

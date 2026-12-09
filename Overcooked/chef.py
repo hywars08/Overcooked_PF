@@ -32,7 +32,7 @@ class Chef:
                 "derecha": pyxel.KEY_RIGHT,
                 "interactuar": pyxel.KEY_RSHIFT
             }
-            self._sprite_x = 16
+            self._sprite_x = 0
 
         # Atributo que controla qué objeto lleva en las manos
         self.objeto = None
@@ -145,14 +145,8 @@ class Chef:
 
         # Si tiene un objeto y no está mirando arriba, pintarlo en sus manos
         if self.objeto is not None and self.direccion != "arriba":
-            if self.direccion == "abajo":
-                dx, dy = 0, 0
-            elif self.direccion == "derecha":
-                dx, dy = 2, 0
-            else:  # izquierda
-                dx, dy = -2, 0
-
-            self.objeto.dibujar(pos_x + dx, pos_y + dy, True)
+            self.objeto.modificar_centrado(self.direccion)
+            self.objeto.dibujar(pos_x, pos_y, True)
 
     def interactuar(self, casilla_delante: Casilla):
         """Gestiona la interacción del chef con la casilla que tiene enfrente."""

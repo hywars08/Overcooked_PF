@@ -7,7 +7,17 @@ class Objeto:
         # Usamos los setters para validar desde el inicio
         self.x = x
         self.y = y
+        self.centrado_x = 0
+        self.centrado_y = 0
 
+        # Ajuste (dx, dy) según dónde esté el objeto o hacia dónde mire el chef
+        self._ajustes_centrado = {
+            "mesa": (0, 0),
+            "abajo": (0, 0),
+            "derecha": (0, 0),
+            "izquierda": (0, 0),
+            "arriba": (0, 0),
+        }
     @property
     def x(self) -> int:
         return self.__x
@@ -31,6 +41,44 @@ class Objeto:
         if y < 0:
             raise ValueError("La posición y no puede ser negativa")
         self.__y = y
+
+    @property
+    def centrado_x(self) -> int:
+        return self.__centrado_x
+
+    @centrado_x.setter
+    def centrado_x(self, centrado_x: int):
+        if not isinstance(centrado_x, int):
+            raise TypeError("El centrado_x debe ser un entero")
+        self.__centrado_x = centrado_x
+
+    @property
+    def centrado_y(self) -> int:
+        return self.__centrado_y
+
+    @centrado_y.setter
+    def centrado_y(self, centrado_y: int):
+        if not isinstance(centrado_y, int):
+            raise TypeError("El centrado_y debe ser un entero")
+        self.__centrado_y = centrado_y
+
+    def modificar_centrado(self, posicion: str):
+        """Actualiza centrado_x y centrado_y según 'mesa' o la dirección del chef."""
+        if posicion == "mesa":
+            self.centrado_x = self._ajustes_centrado["mesa"][0]
+            self.centrado_y = self._ajustes_centrado["mesa"][1]
+        elif posicion == "abajo":
+            self.centrado_x = self._ajustes_centrado["abajo"][0]
+            self.centrado_y = self._ajustes_centrado["abajo"][1]
+        elif posicion == "derecha":
+            self.centrado_x = self._ajustes_centrado["derecha"][0]
+            self.centrado_y = self._ajustes_centrado["derecha"][1]
+        elif posicion == "izquierda":
+            self.centrado_x = self._ajustes_centrado["izquierda"][0]
+            self.centrado_y = self._ajustes_centrado["izquierda"][1]
+        else: # posicion == "arriba"
+            self.centrado_x = self._ajustes_centrado["arriba"][0]
+            self.centrado_y = self._ajustes_centrado["arriba"][1]
 
     def dibujar(self, x: int, y: int, en_mano: bool):
         raise NotImplementedError("Las subclases de Objeto deben implementar dibujar()")

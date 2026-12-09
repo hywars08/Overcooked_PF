@@ -7,7 +7,7 @@ class Cebolla(Ingrediente):
         # Ajusta las coordenadas (u, v) según tu archivo my_resource.pyxres
         self._sprites = {
             "mesa": {
-                "crudo": (2, 0, 0, 16, 16),
+                "crudo": (2, 0, 48, 16, 16),
                 "cortado": (2, 16, 0, 16, 16),
                 "triturado": (2, 32, 0, 16, 16),
             },
@@ -17,7 +17,15 @@ class Cebolla(Ingrediente):
                 "triturado": (0, 32, 32, 16, 16),
             }
         }
-
+        
+        # Valores del centrado de la imagen en función de donde esté el objeto
+        self._ajustes_centrado = {
+            "mesa": (0, 0),
+            "abajo": (0, 0),
+            "derecha": (0, 0),
+            "izquierda": (0, 0),
+            "arriba": (0, 0),
+        }
     def cortar(self):
         # La tabla corta la cebolla si todavía no está triturada.
         if self.estado == "crudo":

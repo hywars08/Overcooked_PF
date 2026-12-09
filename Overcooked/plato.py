@@ -11,6 +11,13 @@ class Plato(Objeto):
             "mesa": (2, 0, 80, 16, 16),
             "mano": (0, 16, 0, 16, 16)
         }
+        # Valores del centrado de la imagen en función de donde esté el objeto
+        self._ajustes_centrado = {
+            # "mesa": (0, 0),
+            "abajo": (0, 0),
+            "derecha": (2, 0),
+            "izquierda": (-2, 0),
+        }
         # Privado (__): la lista interna solo se modifica mediante los métodos del plato
         self.__contenido = []
 
@@ -41,9 +48,10 @@ class Plato(Objeto):
 
     def dibujar(self, x: int, y: int, en_mano: bool):
         # 1. Dibujamos el plato
-        lugar = "mano" if en_mano else "mesa"
-        pyxel.blt(x, y, *self._sprites[lugar], 0)
-
+        if en_mano:
+            pyxel.blt(x + self.centrado_x, y + self.centrado_y, *self._sprites["mano"], 0)
+        else:
+            pyxel.blt(x, y, *self._sprites["mesa"], 0)
         # 2. Dibujamos encima cada ingrediente que contenga el plato
         for ingrediente in self.__contenido:
             ingrediente.dibujar(x, y - 2, en_mano)

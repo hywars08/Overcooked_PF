@@ -15,7 +15,14 @@ class Chorizo(Ingrediente):
                 "cortado": (0, 80, 16, 16, 16),
             }
         }
-
+        # Valores del centrado de la imagen en función de donde esté el objeto
+        self._ajustes_centrado = {
+            "mesa": (0, 0),
+            "abajo": (0, 0),
+            "derecha": (0, 0),
+            "izquierda": (0, 0),
+            "arriba": (0, 0),
+        }
     def cortar(self):
         # La tabla llama a este método para cortar el chorizo.
         if self.estado == "crudo":
