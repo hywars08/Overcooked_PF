@@ -19,7 +19,7 @@ class Huevo(Ingrediente):
         self._ajustes_centrado = {
             "mesa": (0, 0),
             "abajo": (0, 0),
-            "derecha": (0, 0),
-            "izquierda": (0, 0),
+            "derecha": (7, 0),
+            "izquierda": (-1, 0),
         }
 

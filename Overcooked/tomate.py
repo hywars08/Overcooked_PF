@@ -13,7 +13,7 @@ class Tomate(Ingrediente):
             },
             "mano": {
                 "crudo": (0, 16, 16, 16, 16),
-                "cortado": (0, 48, 16, 16, 16),
+                "cortado": (0, 32, 16, 16, 16),
                 "triturado": (0, 48, 32, 16, 16)
             },
             "tabla": {

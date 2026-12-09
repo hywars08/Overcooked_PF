@@ -72,7 +72,7 @@ class Casilla:
 
     def poner_objeto(self, objeto: Objeto):
         self.objeto_encima = objeto
-        # Actualizamos las coordenadas del objeto a las de la encimera
+        # Actualizamos las coordenadas del objeto a las de la encimera  
         self.objeto_encima.x = self.x
         self.objeto_encima.y = self.y
 
@@ -84,10 +84,9 @@ class Casilla:
     def dibujar(self):
         pos_x = self.x * self.TAMANO
         pos_y = (self.y * self.TAMANO) + self.ESPACIO_COMANDAS
-
+        
         # 1. Imprimir la casilla
         pyxel.blt(pos_x, pos_y, *self.SPRITES[self.tipo_casilla])
-
         # 2. Imprimir encima el objeto si tuviera uno
         if self.objeto_encima != None:
             if self.tipo_casilla == 1: # Si es una encimera pintar la encimera

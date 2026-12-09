@@ -12,7 +12,7 @@ class Patata(Ingrediente):
             },
             "mano": {
                 "crudo": (0, 16, 80, 16, 16),
-                "cortado": (0, 64, 16, 16, 16),
+                "cortado": (0, 32, 80, 16, 16),
             },
             "tabla": {
                 "crudo": (1, 112, 0, 16, 16),
@@ -23,6 +23,6 @@ class Patata(Ingrediente):
         self._ajustes_centrado = {
             "mesa": (0, 0),
             "abajo": (0, 0),
-            "derecha": (0, 0),
-            "izquierda": (0, 0),
+            "derecha": (7, 0),
+            "izquierda": (-1, 0),
         }

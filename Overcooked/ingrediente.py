@@ -29,6 +29,9 @@ class Ingrediente(Objeto):
 
     def dibujar(self, x: int, y: int, posicion: str):
         """Dibuja el ingrediente según si está en mano o en mesa y según su estado actual."""
+        # Si no está en la mano del chef, forzamos el centrado de "mesa"
+        if posicion != "mano":
+            self.modificar_centrado("mesa")
         sprite = self._sprites[posicion][self.estado]
         pyxel.blt(x + self.centrado_x, y + self.centrado_y, *sprite, 0)
 

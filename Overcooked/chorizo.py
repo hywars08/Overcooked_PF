@@ -12,7 +12,7 @@ class Chorizo(Ingrediente):
             },
             "mano": {
                 "crudo": (0, 16, 64, 16, 16),
-                "cortado": (0, 80, 16, 16, 16)
+                "cortado": (0, 32, 64, 16, 16)
             },
             "tabla": {
                 "crudo": (1, 80, 0, 16, 16),
@@ -23,7 +23,6 @@ class Chorizo(Ingrediente):
         self._ajustes_centrado = {
             "mesa": (0, 0),
             "abajo": (0, 0),
-            "derecha": (0, 0),
-            "izquierda": (0, 0),
-            "arriba": (0, 0),
+            "derecha": (7, 0),
+            "izquierda": (-1, 0)
         }

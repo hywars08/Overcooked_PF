@@ -13,7 +13,7 @@ class Cebolla(Ingrediente):
             },
             "mano": {
                 "crudo": (0, 16, 48, 16, 16),
-                "cortado": (0, 32, 16, 16, 16),
+                "cortado": (0, 32, 48, 16, 16),
                 "triturado": (0, 32, 32, 16, 16),
             },
             "tabla": {
@@ -26,9 +26,8 @@ class Cebolla(Ingrediente):
         self._ajustes_centrado = {
             "mesa": (0, 0),
             "abajo": (0, 0),
-            "derecha": (0, 0),
-            "izquierda": (0, 0),
-            "arriba": (0, 0),
+            "derecha": (7, 0),
+            "izquierda": (-1, 0)
         }
 
     def triturar(self):
