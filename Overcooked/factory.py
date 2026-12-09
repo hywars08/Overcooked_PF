@@ -6,7 +6,7 @@ from patata import Patata
 from plato import Plato
 
 class Factory:
-    # Relaciona el tipo_casilla de las cajas con la clase que debe instanciar
+    """Crea instancias de platos e ingredientes según el tipo de casilla."""
     CATALOGO_CASILLAS = {
         3: Cebolla,
         4: Huevo,
@@ -17,9 +17,10 @@ class Factory:
     }
 
     def crear_objeto(self, tipo_casilla: int, x: int, y: int):
-        if Factory.CATALOGO_CASILLAS[tipo_casilla] is not None:
+        if tipo_casilla in Factory.CATALOGO_CASILLAS:
             return Factory.CATALOGO_CASILLAS[tipo_casilla](x, y)
+        return None
 
-    def es_plato(self, objeto):
+    def es_plato(self, objeto) -> bool:
         return isinstance(objeto, Plato)
 

@@ -1,32 +1,32 @@
 from ingrediente import Ingrediente
 
-# Representa un tomate entero, cortado o triturado.
 class Tomate(Ingrediente):
+    """Representa un tomate entero, cortado o triturado."""
     def __init__(self, x: int, y: int):
         super().__init__(x, y)
-        self.cortado = False
-        self.triturado = False
+        # Ajusta las coordenadas (u, v) según tu archivo my_resource.pyxres
+        self._sprites = {
+            "mesa": {
+                "crudo": (2, 0, 48, 16, 16),
+                "cortado": (2, 16, 48, 16, 16),
+                "triturado": (2, 32, 48, 16, 16),
+            },
+            "mano": {
+                "crudo": (0, 48, 0, 16, 16),
+                "cortado": (0, 48, 16, 16, 16),
+                "triturado": (0, 48, 32, 16, 16),
+            }
+        }
 
     def cortar(self):
         # La tabla corta el tomate si todavía no está triturado.
-        if not self.triturado:
-            self.cortado = True
+        if self.estado == "crudo":
+            self.estado = "cortado"
 
     def triturar(self):
         # La batidora puede triturar un tomate entero o cortado.
-        self.triturado = True
-
-    def dibujar_tomate(
-        self, casilla_pyxeles: int, imagen_entero: tuple, imagen_cortado: tuple, imagen_triturado: tuple):
-        # El estado triturado tiene prioridad al elegir la imagen.
-        if self.triturado:
-            imagen = imagen_triturado
-        elif self.cortado:
-            imagen = imagen_cortado
-        else:
-            imagen = imagen_entero
-
-        self.dibujar_item(casilla_pyxeles, imagen)
+        if self.estado in ("crudo", "cortado"):
+            self.estado = "triturado"
 
     
 

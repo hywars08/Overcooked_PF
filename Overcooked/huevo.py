@@ -1,23 +1,22 @@
-from objeto import Objeto
+from ingrediente import Ingrediente
 
-# Representa una patata entera o cortada.
-class Huevo(Objeto):
-
+class Huevo(Ingrediente):
+    """Representa un huevo crudo o cocinado."""
     def __init__(self, x: int, y: int):
         super().__init__(x, y)
-        self.cocinado = False
+        # Ajusta las coordenadas (u, v) según tu archivo my_resource.pyxres
+        self._sprites = {
+            "mesa": {
+                "crudo": (2, 0, 16, 16, 16),
+                "cocinado": (2, 16, 16, 16, 16),
+            },
+            "mano": {
+                "crudo": (0, 96, 0, 16, 16),
+                "cocinado": (0, 96, 16, 16, 16),
+            }
+        }
 
     def cocinar(self):
-        # La tabla llama a este método para freir/cocinar el huevo
-        self.cocinado = True
-
-    def dibujar_huevo(
-        self, casilla_pyxeles: int, imagen_entera: tuple, imagen_cocinado: tuple
-    ):
-        # Elige el dibujo según si el huevo está cocinado o no.
-        if self.cocinado:
-            imagen = imagen_cocinado
-        else:
-            imagen = imagen_entera
-
-        self.dibujar_item(casilla_pyxeles, imagen)
+        # La sartén llama a este método para freír/cocinar el huevo.
+        if self.estado == "crudo":
+            self.estado = "cocinado"

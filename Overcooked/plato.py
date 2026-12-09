@@ -1,31 +1,52 @@
+import pyxel
 from objeto import Objeto
+from ingrediente import Ingrediente
 
 class Plato(Objeto):
-    #Representa un plato y su __contenidocontenido.
-
+    """Representa un plato y los ingredientes que contiene."""
     def __init__(self, x: int, y: int):
-        #Crea un plato vacío en la casilla indicada.
         super().__init__(x, y)
-        self.__contenidocontenido = []
+        # Semiprivado (_): diccionario de sprites propio del plato
+        self._sprites = {
+            "mesa": (2, 0, 80, 16, 16),
+            "mano": (0, 16, 0, 16, 16)
+        }
+        # Privado (__): la lista interna solo se modifica mediante los métodos del plato
+        self.__contenido = []
 
-    def agregar_ingrediente(self, ingrediente):
-        #Añade un ingrediente al plato.
-        self.__contenidocontenido.append(ingrediente)
+    @property
+    def contenido(self) -> list:
+        # Devolvemos una copia para evitar que modifiquen la lista directamente desde fuera
+        return list(self.__contenido)
 
-    def vaciar(self):
-        #Devuelve la comida que llevaba el plato y lo deja vacío.
-        __contenidocontenido = self.__contenidocontenido
-        self.__contenidocontenido = []
-        return __contenidocontenido
+    def agregar_ingrediente(self, ingrediente: Ingrediente):
+        """Añade un ingrediente al plato."""
+        if not isinstance(ingrediente, Ingrediente):
+            raise TypeError("Solo se pueden añadir ingredientes al plato")
+        self.__contenido.append(ingrediente)
 
-    def comprobar_esta_vacio(self):
-        #Indica si el plato está vacío.
-        return len(self.__contenidocontenido) == 0
+    def vaciar(self) -> list:
+        """Devuelve la comida que llevaba el plato y lo deja vacío."""
+        comida = self.__contenido
+        self.__contenido = []
+        return comida
+
+    def comprobar_esta_vacio(self) -> bool:
+        """Indica si el plato está vacío."""
+        return len(self.__contenido) == 0
 
     def cargar(self, comida: list):
-        #Añade al plato todos los elementos de la lista.
-        self.__contenidocontenido.extend(comida)
+        """Añade al plato todos los elementos de la lista."""
+        self.__contenido.extend(comida)
 
+    def dibujar(self, x: int, y: int, en_mano: bool):
+        # 1. Dibujamos el plato
+        lugar = "mano" if en_mano else "mesa"
+        pyxel.blt(x, y, *self._sprites[lugar], 0)
+
+        # 2. Dibujamos encima cada ingrediente que contenga el plato
+        for ingrediente in self.__contenido:
+            ingrediente.dibujar(x, y - 2, en_mano)
 
 
 

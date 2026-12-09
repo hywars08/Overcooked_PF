@@ -1,8 +1,10 @@
 class Objeto:
+    """Clase base para cualquier elemento manipulable (Plato e Ingrediente)."""
     TAMANO = 16
     ESPACIO_COMANDAS = 32
-    
+
     def __init__(self, x: int, y: int):
+        # Usamos los setters para validar desde el inicio
         self.x = x
         self.y = y
 
@@ -30,5 +32,5 @@ class Objeto:
             raise ValueError("La posición y no puede ser negativa")
         self.__y = y
 
-    def dibujar(self):
-        raise NotImplementedError("Las subclases de Item deben implementar dibujar()") # Comprobar que las subclases tengan el método
+    def dibujar(self, x: int, y: int, en_mano: bool):
+        raise NotImplementedError("Las subclases de Objeto deben implementar dibujar()")

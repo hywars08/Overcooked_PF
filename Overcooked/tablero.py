@@ -1,19 +1,16 @@
-# Importando la librería pyxel
 import pyxel
-
 from chef import Chef
 from casilla import Casilla
 
 class Tablero:
-    TAMANO_CASILLA = 16 # Son 16 píxeles
-    
+    TAMANO_CASILLA = 16  # Son 16 píxeles
+
     def __init__(self, ancho: int, alto: int):
-        # Estableciendo los atributos
-        self.ancho = ancho # Ancho del tablero
-        self.alto = alto # Alto del tablero
-        
-        # El mapa va a ser una matriz, y en función del número que tenga las casillas sera un "objeto" u otro
-        self.mapa = [
+        self.ancho = ancho
+        self.alto = alto
+
+        # Matriz del mapa
+        self.__mapa = [
             [ 3,  4,  5,  1,  9,  1, 11,  1,  1,  1,  1, 14],  # Fila 0
             [ 0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0],  # Fila 1
             [ 0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0],  # Fila 2
@@ -24,112 +21,92 @@ class Tablero:
             [ 0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0],  # Fila 7
             [ 6,  7,  1,  1,  1,  9,  1, 10,  1,  8,  1,  1]   # Fila 8
         ]
-        # Matriz secundaria que guarda que hay en cada posicion de objetos
-        self.objetos_tablero = [
-            [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],  # Fila 0
-            [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],  # Fila 1
-            [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],  # Fila 2
-            [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],  # Fila 3
-            [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],  # Fila 4
-            [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],  # Fila 5
-            [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],  # Fila 6
-            [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],  # Fila 7
-            [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]   # Fila 8            
-        ]
+
         # Transformamos la matriz de números en una matriz de objetos Casilla
         self.casillas = []
-        for y in range(len(self.mapa)):
+        for y in range(len(self.__mapa)):
             fila_objetos = []
-            for x in range(len(self.mapa[y])):
-                tipo_casilla = self.mapa[y][x] 
-                nueva_casilla = Casilla(x, y, tipo_casilla) # Generar el objeto casilla
+            for x in range(len(self.__mapa[y])):
+                tipo_casilla = self.__mapa[y][x]
+                nueva_casilla = Casilla(x, y, tipo_casilla)
                 fila_objetos.append(nueva_casilla)
             self.casillas.append(fila_objetos)
 
         self.chef1 = Chef(1, 2, "jugador1")
-        self.chef2 = Chef(1, 6, "jugador2") 
+        self.chef2 = Chef(1, 6, "jugador2")
         self.chefs = [self.chef1, self.chef2]
 
         # Inicializar pyxel
-        pyxel.init(self.ancho * Tablero.TAMANO_CASILLA, self.alto * Tablero.TAMANO_CASILLA, title = "Overcooked en pyxel",display_scale = 4, fps = 8)
+        pyxel.init(
+            self.ancho * Tablero.TAMANO_CASILLA,
+            self.alto * Tablero.TAMANO_CASILLA,
+            title="Overcooked en pyxel",
+            display_scale=4,
+            fps=8
+        )
 
         # Cargando el archivo pyxres con las imágenes
         pyxel.load("assets/my_resource.pyxres")
 
-        # LLamar al método actualizar y dibujar en cada fotograma
-        pyxel.run(self.actualizar, self.dibujar)
+        # Llamar al método actualizar y dibujar en cada fotograma
+        pyxel.run(self._actualizar, self._dibujar)
 
-    # Propiedades y setters
     @property
     def ancho(self) -> int:
         return self.__ancho
-
-    @property
-    def alto(self) -> int:
-        return self.__alto
 
     @ancho.setter
     def ancho(self, ancho: int):
         if not isinstance(ancho, int):
             raise TypeError("El ancho debe ser un número entero")
-        elif ancho < 1:
+        if ancho < 1:
             raise ValueError("El ancho debe ser un número entero positivo")
-        else:
-            self.__ancho = ancho
+        self.__ancho = ancho
+
+    @property
+    def alto(self) -> int:
+        return self.__alto
 
     @alto.setter
     def alto(self, alto: int):
         if not isinstance(alto, int):
             raise TypeError("El alto debe ser un número entero")
-        elif alto < 1:
+        if alto < 1:
             raise ValueError("El alto debe ser un número entero positivo")
-        else:
-            self.__alto = alto
+        self.__alto = alto
 
-    def actualizar(self):
-        """Este es el método de pyxel que se ejecuta en cada iteración del
-        juego (cada fotograma). Aquí debes poner todo el código que tenga que
-        ejecutarse en cada fotograma. Ahora solo contiene la lógica para salir
-        del programa si se pulsa una tecla."""
-        # Para salir del juego
+    def _actualizar(self):
+        """Método interno ejecutado en cada fotograma por Pyxel."""
         if pyxel.btn(pyxel.KEY_ESCAPE):
             pyxel.quit()
 
-        # Controles del chef
         for chef in self.chefs:
-            if (pyxel.btn(chef.controles["arriba"]) or pyxel.btn(chef.controles["abajo"]) or pyxel.btn(chef.controles["izquierda"]) or pyxel.btn(chef.controles["derecha"])):
-                # Cambiar la dirección del chef
+            if (pyxel.btn(chef.controles["arriba"]) or pyxel.btn(chef.controles["abajo"]) or
+                    pyxel.btn(chef.controles["izquierda"]) or pyxel.btn(chef.controles["derecha"])):
                 chef.direccion_chef()
-                # Comprobar si se puede mover
-                if self.casilla_delante_chef(chef) is not None and self.casilla_delante_chef(chef).tipo_casilla == 0:
+                casilla_delante = self._casilla_delante_chef(chef)
+                if casilla_delante is not None and casilla_delante.tipo_casilla == 0:
                     chef.mover(len(self.casillas[0]), len(self.casillas))
 
             elif pyxel.btnp(chef.controles["interactuar"]):
-                if self.casilla_delante_chef(chef) is not None:
-                    chef.interactuar(self.casilla_delante_chef(chef))
-            
+                casilla_delante = self._casilla_delante_chef(chef)
+                if casilla_delante is not None:
+                    chef.interactuar(casilla_delante)
 
-    def dibujar(self):
-        """Este es el método de pyxel que se ejecuta en cada iteración del
-        juego (cada fotograma). Aquí debes poner todo el código para dibujar
-        los sprites del juego.
-        """
-        # Borrando la pantalla anterior
+    def _dibujar(self):
+        """Método interno de renderizado ejecutado en cada fotograma por Pyxel."""
         pyxel.cls(0)
-        # Bucle que recorre la matriz del mapa y lo pinta en funcion de la casilla que encuentre
         for fila in self.casillas:
             for casilla in fila:
                 casilla.dibujar()
 
-        # Dibujando a los chefs. 
         for chef in self.chefs:
-            chef.dibujar_chef(Tablero.TAMANO_CASILLA)
+            chef.dibujar()
 
-            # chef.objeto.dibujar_item(Tablero.TAMANO_CASILLA, chef.tiene_objeto(), chef.direccion)
-                    
-    def casilla_delante_chef(self, chef: Chef):
+    def _casilla_delante_chef(self, chef: Chef):
+        """Calcula y devuelve la Casilla que tiene enfrente el chef."""
         x_delante = chef.x
-        y_delante = chef.y 
+        y_delante = chef.y
 
         if chef.direccion == "arriba":
             y_delante -= 1
@@ -137,14 +114,12 @@ class Tablero:
             y_delante += 1
         elif chef.direccion == "derecha":
             x_delante += 1
-        else: 
+        else:
             x_delante -= 1
 
-        # Comprobar que esta dentro de los bordes
-        if 0 <= y_delante < len(self.mapa) and 0 <= x_delante < len(self.mapa[0]): 
-            return self.casillas[y_delante][x_delante] # Esta devolviendo un objeto
-        else:
-            return None # casilla no válida
+        if 0 <= y_delante < len(self.__mapa) and 0 <= x_delante < len(self.__mapa[0]):
+            return self.casillas[y_delante][x_delante]
+        return None
         
         
 

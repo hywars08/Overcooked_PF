@@ -1,23 +1,22 @@
-from objeto import Objeto
+from ingrediente import Ingrediente
 
-# Representa una patata entera o cortada.
-class Patata(Objeto):
-
+class Patata(Ingrediente):
+    """Representa una patata entera o cortada."""
     def __init__(self, x: int, y: int):
         super().__init__(x, y)
-        self.cortado = False
+        # Ajusta las coordenadas (u, v) según tu archivo my_resource.pyxres
+        self._sprites = {
+            "mesa": {
+                "crudo": (2, 0, 64, 16, 16),
+                "cortado": (2, 16, 64, 16, 16),
+            },
+            "mano": {
+                "crudo": (0, 64, 0, 16, 16),
+                "cortado": (0, 64, 16, 16, 16),
+            }
+        }
 
     def cortar(self):
         # La tabla llama a este método para cortar la patata.
-        self.cortado = True
-
-    def dibujar_patata(
-        self, casilla_pyxeles: int, imagen_entera: tuple, imagen_cortada: tuple
-    ):
-        # Elige el dibujo según si la patata está cortada.
-        if self.cortado:
-            imagen = imagen_cortada
-        else:
-            imagen = imagen_entera
-
-        self.dibujar_item(casilla_pyxeles, imagen)
+        if self.estado == "crudo":
+            self.estado = "cortado"

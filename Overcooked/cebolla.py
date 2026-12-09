@@ -1,32 +1,29 @@
-from objeto import Objeto
+from ingrediente import Ingrediente
 
-# Representa una cebolla entera, cortada o triturada.
-class Cebolla(Objeto):
-
+class Cebolla(Ingrediente):
+    """Representa una cebolla entera, cortada o triturada."""
     def __init__(self, x: int, y: int):
         super().__init__(x, y)
-        self.cortado = False
-        self.triturado = False
+        # Ajusta las coordenadas (u, v) según tu archivo my_resource.pyxres
+        self._sprites = {
+            "mesa": {
+                "crudo": (2, 0, 0, 16, 16),
+                "cortado": (2, 16, 0, 16, 16),
+                "triturado": (2, 32, 0, 16, 16),
+            },
+            "mano": {
+                "crudo": (0, 32, 0, 16, 16),
+                "cortado": (0, 32, 16, 16, 16),
+                "triturado": (0, 32, 32, 16, 16),
+            }
+        }
 
     def cortar(self):
         # La tabla corta la cebolla si todavía no está triturada.
-        if not self.triturado:
-            self.cortado = True
+        if self.estado == "crudo":
+            self.estado = "cortado"
 
     def triturar(self):
         # La batidora tritura la cebolla tal como llega.
-        self.triturado = True
-
-    def dibujar_cebolla(
-        self, casilla_pyxeles: int, imagen_entera: tuple,
-        imagen_cortada: tuple, imagen_triturada: tuple
-    ):
-        # Si se cortó y después se trituró, se muestra triturada.
-        if self.triturado:
-            imagen = imagen_triturada
-        elif self.cortado:
-            imagen = imagen_cortada
-        else:
-            imagen = imagen_entera
-
-        self.dibujar_item(casilla_pyxeles, imagen)
+        if self.estado in ("crudo", "cortado"):
+            self.estado = "triturado"

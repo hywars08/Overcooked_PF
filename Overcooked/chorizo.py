@@ -1,23 +1,22 @@
-from objeto import Objeto
+from ingrediente import Ingrediente
 
-# Representa un chorizo entero o cortado.
-class Chorizo(Objeto):
-
+class Chorizo(Ingrediente):
+    """Representa un chorizo entero o cortado."""
     def __init__(self, x: int, y: int):
         super().__init__(x, y)
-        self.cortado = False
+        # Ajusta las coordenadas (u, v) según tu archivo my_resource.pyxres
+        self._sprites = {
+            "mesa": {
+                "crudo": (2, 0, 32, 16, 16),
+                "cortado": (2, 16, 32, 16, 16),
+            },
+            "mano": {
+                "crudo": (0, 80, 0, 16, 16),
+                "cortado": (0, 80, 16, 16, 16),
+            }
+        }
 
     def cortar(self):
         # La tabla llama a este método para cortar el chorizo.
-        self.cortado = True
-
-    def dibujar_chorizo(
-        self, casilla_pyxeles: int, imagen_entero: tuple, imagen_cortado: tuple
-    ):
-        # Elige el sprite según el estado del chorizo.
-        if self.cortado:
-            imagen = imagen_cortado
-        else:
-            imagen = imagen_entero
-
-        self.dibujar_item(casilla_pyxeles, imagen)
+        if self.estado == "crudo":
+            self.estado = "cortado"
