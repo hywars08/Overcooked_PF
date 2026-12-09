@@ -31,7 +31,7 @@ class Chef(Objeto):
             self.sprite_x = 16
 
         # Atributo que controla que objeto lleva
-        self.objeto = "ninguno"
+        self.objeto = None
 
         # Dirección del chef
         self.direccion = "abajo" # Por defecto mira hacia abajo el chef
@@ -126,7 +126,7 @@ class Chef(Objeto):
     # Método que en función de la acción que este haciendo el chef, devuelve el sprite
     def dibujar_chef(self, casilla_pyxeles: int):
         # Comprobación de si tiene objeto
-        if self.tiene_objeto():
+        if self.que_objeto() != None:
             # El objeto es un plato
              if self.factory.es_plato(self.objeto):
                 # Filtrar el sprite del chef con el plato dependiendo de la dirección
@@ -151,10 +151,6 @@ class Chef(Objeto):
                 self.imagen = (0, 0, 32, 16, 16)
 
         pyxel.blt(self.x * casilla_pyxeles, 32 + self.y * casilla_pyxeles, *self.imagen, 8) # Sumar 32 píxeles superiores (hueco para el HUD)
-    
-    def tiene_objeto(self):
-        
-        return self.objeto is not None
 
     def que_objeto(self):
         return self.objeto
@@ -163,15 +159,14 @@ class Chef(Objeto):
         if casilla_delante is None:
             pass
     # 1. EL CHEF TIENE LAS MANOS VACÍAS
-        if not self.tiene_objeto():
+        if self.que_objeto() == None:
             # Cajas de ingredientes y pila de platos (tipos 3 al 8)
-            if 3 <= casilla_delante.tipo_casilla <= 8:
+            if casilla_delante.tipo_casilla >= 3 and casilla_delante.tipo_casilla <= 8:
                 self.objeto = self.factory.crear_objeto(casilla_delante.tipo_casilla, self.x, self.y)
 
             # Recoger algo que ya esté apoyado en una encimera (1), tabla (9), sartén (10) o batidora (11)
             elif casilla_delante.tipo_casilla in (1, 9, 10, 11) and casilla_delante.tiene_objeto():
                 self.objeto = casilla_delante.quitar_objeto()
-
         # 2. EL CHEF LLEVA UN OBJETO EN LA MANO
         else:
             # Dejar el objeto (plato o ingrediente) en una encimera vacía (1)
