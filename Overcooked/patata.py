@@ -7,16 +7,22 @@ class Patata(Ingrediente):
         # Ajusta las coordenadas (u, v) según tu archivo my_resource.pyxres
         self._sprites = {
             "mesa": {
-                "crudo": (2, 0, 64, 16, 16),
-                "cortado": (2, 16, 64, 16, 16),
+                "crudo": (2, 0, 16, 16, 16),
+                "cortado": (2, 16, 16, 16, 16),
             },
             "mano": {
-                "crudo": (0, 64, 0, 16, 16),
+                "crudo": (0, 16, 80, 16, 16),
                 "cortado": (0, 64, 16, 16, 16),
+            },
+            "tabla": {
+                "crudo": (1, 112, 0, 16, 16),
+                "cortado": (1, 176, 0, 16, 16),
             }
         }
-
-    def cortar(self):
-        # La tabla llama a este método para cortar la patata.
-        if self.estado == "crudo":
-            self.estado = "cortado"
+        # Valores del centrado de la imagen en función de donde esté el objeto
+        self._ajustes_centrado = {
+            "mesa": (0, 0),
+            "abajo": (0, 0),
+            "derecha": (0, 0),
+            "izquierda": (0, 0),
+        }

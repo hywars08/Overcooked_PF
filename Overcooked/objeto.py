@@ -80,5 +80,5 @@ class Objeto:
             self.centrado_x = self._ajustes_centrado["arriba"][0]
             self.centrado_y = self._ajustes_centrado["arriba"][1]
 
-    def dibujar(self, x: int, y: int, en_mano: bool):
+    def dibujar(self, x: int, y: int, posicion: str):
         raise NotImplementedError("Las subclases de Objeto deben implementar dibujar()")

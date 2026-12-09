@@ -46,15 +46,15 @@ class Plato(Objeto):
         """Añade al plato todos los elementos de la lista."""
         self.__contenido.extend(comida)
 
-    def dibujar(self, x: int, y: int, en_mano: bool):
+    def dibujar(self, x: int, y: int, posicion: str):
         # 1. Dibujamos el plato
-        if en_mano:
-            pyxel.blt(x + self.centrado_x, y + self.centrado_y, *self._sprites["mano"], 0)
+        if posicion == "mano":
+            pyxel.blt(x + self.centrado_x, y + self.centrado_y, *self._sprites[posicion], 0)
         else:
-            pyxel.blt(x, y, *self._sprites["mesa"], 0)
+            pyxel.blt(x, y, *self._sprites[posicion], 0)
         # 2. Dibujamos encima cada ingrediente que contenga el plato
         for ingrediente in self.__contenido:
-            ingrediente.dibujar(x, y - 2, en_mano)
+            ingrediente.dibujar(x, y - 2, posicion)
 
 
 

@@ -8,16 +8,20 @@ class Cebolla(Ingrediente):
         self._sprites = {
             "mesa": {
                 "crudo": (2, 0, 48, 16, 16),
-                "cortado": (2, 16, 0, 16, 16),
+                "cortado": (2, 16, 48, 16, 16),
                 "triturado": (2, 32, 0, 16, 16),
             },
             "mano": {
-                "crudo": (0, 32, 0, 16, 16),
+                "crudo": (0, 16, 48, 16, 16),
                 "cortado": (0, 32, 16, 16, 16),
                 "triturado": (0, 32, 32, 16, 16),
+            },
+            "tabla": {
+                "crudo": (1, 64, 0, 16, 16),
+                "cortado": (1, 128, 0, 16, 16)
             }
         }
-        
+
         # Valores del centrado de la imagen en función de donde esté el objeto
         self._ajustes_centrado = {
             "mesa": (0, 0),
@@ -26,10 +30,6 @@ class Cebolla(Ingrediente):
             "izquierda": (0, 0),
             "arriba": (0, 0),
         }
-    def cortar(self):
-        # La tabla corta la cebolla si todavía no está triturada.
-        if self.estado == "crudo":
-            self.estado = "cortado"
 
     def triturar(self):
         # La batidora tritura la cebolla tal como llega.

@@ -21,7 +21,8 @@ class Chef:
                 "abajo": pyxel.KEY_S,
                 "izquierda": pyxel.KEY_A,
                 "derecha": pyxel.KEY_D,
-                "interactuar": pyxel.KEY_SPACE
+                "interactuar": pyxel.KEY_SPACE,
+                "accion": pyxel.KEY_E
             }
             self._sprite_x = 0
         else:  # jugador2
@@ -30,7 +31,8 @@ class Chef:
                 "abajo": pyxel.KEY_DOWN,
                 "izquierda": pyxel.KEY_LEFT,
                 "derecha": pyxel.KEY_RIGHT,
-                "interactuar": pyxel.KEY_RSHIFT
+                "interactuar": pyxel.KEY_RCTRL,
+                "accion": pyxel.KEY_RSHIFT
             }
             self._sprite_x = 0
 
@@ -146,41 +148,47 @@ class Chef:
         # Si tiene un objeto y no está mirando arriba, pintarlo en sus manos
         if self.objeto is not None and self.direccion != "arriba":
             self.objeto.modificar_centrado(self.direccion)
-            self.objeto.dibujar(pos_x, pos_y, True)
+            self.objeto.dibujar(pos_x, pos_y, "mano")
 
     def interactuar(self, casilla_delante: Casilla):
-        """Gestiona la interacción del chef con la casilla que tiene enfrente."""
-        if casilla_delante is None:
-            return
-
+        """Acciones que solo requieren de pulsar una vez a la tecla de acción"""
         # 1. EL CHEF TIENE LAS MANOS VACÍAS
         if self.objeto is None:
             # Cajas de ingredientes y pila de platos (tipos 3 al 8)
-            if 3 <= casilla_delante.tipo_casilla <= 8:
-                self.objeto = self._factory.crear_objeto(casilla_delante.tipo_casilla, self.x, self.y)
-
+            if casilla_delante.tipo_casilla >= 3 and casilla_delante.tipo_casilla <= 8:
+                self.objeto = self._factory.crear_objeto(casilla_delante.tipo_casilla, self.x, self.y) # Crear el objeto correspondiete
             # Recoger algo que ya esté apoyado en encimera (1), tabla (9), sartén (10) o batidora (11)
-            elif casilla_delante.tipo_casilla in (1, 9, 10, 11) and casilla_delante.objeto_encima is not None:
+            elif (casilla_delante.tipo_casilla == 1 or casilla_delante.tipo_casilla == 9 or casilla_delante == 10 or casilla_delante == 11) and casilla_delante.objeto_encima != None:
                 self.objeto = casilla_delante.quitar_objeto()
-
         # 2. EL CHEF LLEVA UN OBJETO EN LA MANO
         else:
             # Dejar el objeto (plato o ingrediente) en una encimera vacía (1)
-            if casilla_delante.tipo_casilla == 1 and casilla_delante.objeto_encima is None:
+            if casilla_delante.tipo_casilla == 1 and casilla_delante.objeto_encima == None:
+                casilla_delante.poner_objeto(self.objeto)
+                self.objeto = None # Quitar el objeto del chef
+                if self._factory.se_puede_cortar(self.objeto):
+                    casilla_delante.poner_objeto(self.objeto)
+                    self.objeto = None # Quitar el objeto del chef
+
+            elif (casilla_delante.tipo_casilla == 9 and casilla_delante.objeto_encima == None and self._factory.se_puede_cortar(self.objeto)):
                 casilla_delante.poner_objeto(self.objeto)
                 self.objeto = None
 
             # Cubo de basura (13): vaciar las manos (o vaciar el plato si lleva uno)
             elif casilla_delante.tipo_casilla == 13:
+                # SI tiene un plato, vaciar el plato
                 if self._factory.es_plato(self.objeto):
                     self.objeto.vaciar()
+                # Si no tiene plato quitar eliminar el objeto del chef
                 else:
                     self.objeto = None
-
             # Zona de entrega (14): entregar si lleva un plato
             elif casilla_delante.tipo_casilla == 14 and self._factory.es_plato(self.objeto):
                 self.objeto = None
-                    
+
+    def procesar_en_estacion(self, casilla_delante: Casilla):
+        if casilla_delante.tipo_casilla == 9 and casilla_delante.objeto_encima != None and self.objeto == None: # Tabla de cortar
+           casilla_delante.objeto_encima.cortar()     
             
 
             

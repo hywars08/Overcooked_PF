@@ -7,12 +7,16 @@ class Chorizo(Ingrediente):
         # Ajusta las coordenadas (u, v) según tu archivo my_resource.pyxres
         self._sprites = {
             "mesa": {
-                "crudo": (2, 0, 32, 16, 16),
-                "cortado": (2, 16, 32, 16, 16),
+                "crudo": (2, 0, 64, 16, 16),
+                "cortado": (2, 16, 64, 16, 16)
             },
             "mano": {
-                "crudo": (0, 80, 0, 16, 16),
-                "cortado": (0, 80, 16, 16, 16),
+                "crudo": (0, 16, 64, 16, 16),
+                "cortado": (0, 80, 16, 16, 16)
+            },
+            "tabla": {
+                "crudo": (1, 80, 0, 16, 16),
+                "cortado": (1, 144, 0, 16, 16)
             }
         }
         # Valores del centrado de la imagen en función de donde esté el objeto
@@ -23,7 +27,3 @@ class Chorizo(Ingrediente):
             "izquierda": (0, 0),
             "arriba": (0, 0),
         }
-    def cortar(self):
-        # La tabla llama a este método para cortar el chorizo.
-        if self.estado == "crudo":
-            self.estado = "cortado"

@@ -81,17 +81,20 @@ class Tablero:
             pyxel.quit()
 
         for chef in self.chefs:
+            # Movimiento del chef
             if (pyxel.btn(chef.controles["arriba"]) or pyxel.btn(chef.controles["abajo"]) or
                     pyxel.btn(chef.controles["izquierda"]) or pyxel.btn(chef.controles["derecha"])):
                 chef.direccion_chef()
                 casilla_delante = self._casilla_delante_chef(chef)
                 if casilla_delante is not None and casilla_delante.tipo_casilla == 0:
                     chef.mover(len(self.casillas[0]), len(self.casillas))
-
-            elif pyxel.btnp(chef.controles["interactuar"]):
-                casilla_delante = self._casilla_delante_chef(chef)
-                if casilla_delante is not None:
+            # Interacción del chef
+            casilla_delante = self._casilla_delante_chef(chef)
+            if casilla_delante is not None:
+                if pyxel.btnp(chef.controles["interactuar"]):    
                     chef.interactuar(casilla_delante)
+                if pyxel.btn(chef.controles["accion"]):
+                    chef.procesar_en_estacion(casilla_delante)
 
     def _dibujar(self):
         """Método interno de renderizado ejecutado en cada fotograma por Pyxel."""
