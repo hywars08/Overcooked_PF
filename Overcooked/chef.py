@@ -169,7 +169,15 @@ class Chef:
                 if self._factory.se_puede_cortar(self.objeto):
                     casilla_delante.poner_objeto(self.objeto)
                     self.objeto = None # Quitar el objeto del chef
-
+            # Si la casilla de delante tiene un plato y el chef no lleva un plato, meter el ingrediente en el plato
+            elif casilla_delante.tipo_casilla == 1 and self._factory.es_plato(casilla_delante.objeto_encima) and not self._factory.es_plato(self.objeto): 
+                casilla_delante.objeto_encima.agregar_ingrediente(self.objeto) # Añadir el objeto del chef al plato
+                self.objeto = None # Quitar el objeto al chef
+            # Si llevas un plato en la mano, poder coger ingredientes directamente de la encimera
+            elif casilla_delante.tipo_casilla == 1 and self._factory.es_ingrediente(casilla_delante.objeto_encima) and self._factory.es_plato(self.objeto):
+                self.objeto.agregar_ingrediente(casilla_delante.objeto_encima) # Meter en el plato el ingrediente de la mesa
+                casilla_delante.objeto_encima = None # Quitar el objeto de la mesa
+            # Poneer el objeto en la tabla de cortar, comprobando si se puede cortar o no
             elif (casilla_delante.tipo_casilla == 9 and casilla_delante.objeto_encima == None and self._factory.se_puede_cortar(self.objeto)):
                 casilla_delante.poner_objeto(self.objeto)
                 self.objeto = None

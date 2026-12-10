@@ -8,17 +8,19 @@ class Tomate(Ingrediente):
         self._sprites = {
             "mesa": {
                 "crudo": (2, 0, 0, 16, 16),
-                "cortado": (2, 16, 0, 16, 16),
-                "triturado": (2, 32, 0, 16, 16)
+                "cortado": (2, 16, 0, 16, 16)
             },
             "mano": {
                 "crudo": (0, 16, 16, 16, 16),
-                "cortado": (0, 32, 16, 16, 16),
-                "triturado": (0, 48, 32, 16, 16)
+                "cortado": (0, 32, 16, 16, 16)
             },
             "tabla": {
                 "crudo": (1, 96, 0, 16, 16),
-                "cortado": (1, 160, 0, 16, 16),
+                "cortado": (1, 160, 0, 16, 16)
+            },
+            "plato": {
+                "crudo": (1, 64, 0, 16, 16),
+                "cortado": (1, 128, 0, 16, 16)
             }
         }
 

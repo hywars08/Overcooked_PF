@@ -23,7 +23,10 @@ class Factory:
 
     def es_plato(self, objeto) -> bool:
         return isinstance(objeto, Plato)
-
+    
+    def es_ingrediente(self, objeto):
+        return isinstance(objeto, (Tomate, Cebolla, Patata, Chorizo, Huevo))
+    
     def se_puede_cortar(self, objeto):
         return isinstance(objeto, (Tomate, Cebolla, Patata, Chorizo))
 

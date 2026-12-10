@@ -84,16 +84,21 @@ class Casilla:
     def dibujar(self):
         pos_x = self.x * self.TAMANO
         pos_y = (self.y * self.TAMANO) + self.ESPACIO_COMANDAS
-        
+        clave_sprite = ""
         # 1. Imprimir la casilla
         pyxel.blt(pos_x, pos_y, *self.SPRITES[self.tipo_casilla])
         # 2. Imprimir encima el objeto si tuviera uno
         if self.objeto_encima != None:
             if self.tipo_casilla == 1: # Si es una encimera pintar la encimera
-                self.objeto_encima.dibujar(pos_x, pos_y, "mesa")
+                # Si tiene plato cambiar el sprite que se imprime en el objeto
+                if self.objeto_encima.es_plato():
+                    clave_sprite = "plato"
+                else:
+                    clave_sprite = "mesa"
             elif self.tipo_casilla == 9 and "tabla" in self.objeto_encima._sprites: # Tabla de cortar y comprueba si tiene o no sprite de "tabla"
-                self.objeto_encima.dibujar(pos_x, pos_y, "tabla")
+                clave_sprite = "tabla"
                 
+            self.objeto_encima.dibujar(pos_x, pos_y, clave_sprite)
             
         
     

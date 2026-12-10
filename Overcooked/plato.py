@@ -53,8 +53,13 @@ class Plato(Objeto):
         else:
             pyxel.blt(x, y, *self._sprites[posicion], 0)
         # 2. Dibujamos encima cada ingrediente que contenga el plato
+        mover_posicion_objeto = 0
         for ingrediente in self.__contenido:
-            ingrediente.dibujar(x, y - 2, posicion)
+            ingrediente.dibujar(x + mover_posicion_objeto, y - 2, posicion)
+            mover_posicion_objeto += 2 # Mover dos píxeles hacia la derecha del plato, para que se vean todos
+
+    def es_plato(self):
+        return True
 
 
 

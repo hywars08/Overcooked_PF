@@ -17,6 +17,10 @@ class Patata(Ingrediente):
             "tabla": {
                 "crudo": (1, 112, 0, 16, 16),
                 "cortado": (1, 176, 0, 16, 16),
+            },
+            "plato": {
+                "crudo": (1, 64, 0, 16, 16),
+                "cortado": (1, 128, 0, 16, 16)
             }
         }
         # Valores del centrado de la imagen en función de donde esté el objeto

@@ -17,6 +17,10 @@ class Chorizo(Ingrediente):
             "tabla": {
                 "crudo": (1, 80, 0, 16, 16),
                 "cortado": (1, 144, 0, 16, 16)
+            },
+            "plato": {
+                "crudo": (1, 64, 0, 16, 16),
+                "cortado": (1, 128, 0, 16, 16)
             }
         }
         # Valores del centrado de la imagen en función de donde esté el objeto

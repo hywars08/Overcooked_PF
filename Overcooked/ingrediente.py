@@ -13,7 +13,8 @@ class Ingrediente(Objeto):
         self._sprites = {
             "mesa": {},
             "mano": {},
-            "tabla": {}
+            "tabla": {},
+            "plato": {}
         }
         self.tiempo_cortado = 0
 

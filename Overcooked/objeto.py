@@ -82,3 +82,7 @@ class Objeto:
 
     def dibujar(self, x: int, y: int, posicion: str):
         raise NotImplementedError("Las subclases de Objeto deben implementar dibujar()")
+
+    # Método del que van a heredar todos los objetos que solo devolvera -> true si es un plato (polimorfismo)
+    def es_plato(self):
+        return False 
