@@ -50,7 +50,7 @@ class Plato(Objeto):
         # 1. Dibujamos el plato
         if posicion == "mano":
             pyxel.blt(x + self.centrado_x, y + self.centrado_y, *self._sprites[posicion], 0)
-        else:
+        else: # Mano
             pyxel.blt(x, y, *self._sprites[posicion], 0)
         # 2. Dibujamos encima cada ingrediente que contenga el plato
         mover_posicion_objeto = 0
