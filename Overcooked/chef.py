@@ -157,9 +157,11 @@ class Chef:
             # Cajas de ingredientes y pila de platos (tipos 3 al 8)
             if casilla_delante.tipo_casilla >= 3 and casilla_delante.tipo_casilla <= 8:
                 self.objeto = self._factory.crear_objeto(casilla_delante.tipo_casilla, self.x, self.y) # Crear el objeto correspondiete
+
             # Recoger algo que ya esté apoyado en encimera (1), tabla (9), sartén (10) o batidora (11)
             elif (casilla_delante.tipo_casilla == 1 or casilla_delante.tipo_casilla == 9 or casilla_delante == 10 or casilla_delante == 11) and casilla_delante.objeto_encima != None:
                 self.objeto = casilla_delante.quitar_objeto()
+
         # 2. EL CHEF LLEVA UN OBJETO EN LA MANO
         else:
             # Dejar el objeto (plato o ingrediente) en una encimera vacía (1)
@@ -169,14 +171,17 @@ class Chef:
                 if self._factory.se_puede_cortar(self.objeto):
                     casilla_delante.poner_objeto(self.objeto)
                     self.objeto = None # Quitar el objeto del chef
+
             # Si la casilla de delante tiene un plato y el chef no lleva un plato, meter el ingrediente en el plato
-            elif casilla_delante.tipo_casilla == 1 and self._factory.es_plato(casilla_delante.objeto_encima) and not self._factory.es_plato(self.objeto): 
+            elif casilla_delante.tipo_casilla == 1 and self._factory.es_plato(casilla_delante.objeto_encima) and not self._factory.es_plato(self.objeto):
                 casilla_delante.objeto_encima.agregar_ingrediente(self.objeto) # Añadir el objeto del chef al plato
                 self.objeto = None # Quitar el objeto al chef
+
             # Si llevas un plato en la mano, poder coger ingredientes directamente de la encimera
             elif casilla_delante.tipo_casilla == 1 and self._factory.es_ingrediente(casilla_delante.objeto_encima) and self._factory.es_plato(self.objeto):
                 self.objeto.agregar_ingrediente(casilla_delante.objeto_encima) # Meter en el plato el ingrediente de la mesa
                 casilla_delante.objeto_encima = None # Quitar el objeto de la mesa
+
             # Poneer el objeto en la tabla de cortar, comprobando si se puede cortar o no
             elif (casilla_delante.tipo_casilla == 9 and casilla_delante.objeto_encima == None and self._factory.se_puede_cortar(self.objeto)):
                 casilla_delante.poner_objeto(self.objeto)
@@ -190,13 +195,22 @@ class Chef:
                 # Si no tiene plato quitar eliminar el objeto del chef
                 else:
                     self.objeto = None
-            # Zona de entrega (14): entregar si lleva un plato
+
+            # NUEVO: Zona de entrega (14)
             elif casilla_delante.tipo_casilla == 14 and self._factory.es_plato(self.objeto):
-                self.objeto = None
+
+                # Comprobar que el plato no está vacío
+                if not self.objeto.comprobar_esta_vacio():
+
+                    # Guardar el plato que se va a entregar
+                    plato = self.objeto
+
+                    # Quitar el plato de las manos del chef
+                    self.objeto = None
+
+                    # Devolver el plato al tablero para comprobar la comanda
+                    return plato
 
     def procesar_en_estacion(self, casilla_delante: Casilla):
         if casilla_delante.tipo_casilla == 9 and casilla_delante.objeto_encima != None and self.objeto == None: # Tabla de cortar
-           casilla_delante.objeto_encima.cortar()     
-            
-
-            
+            casilla_delante.objeto_encima.cortar()

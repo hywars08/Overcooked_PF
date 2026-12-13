@@ -1,9 +1,11 @@
 import pyxel
 from chef import Chef
 from casilla import Casilla
+from comandas import Comandas
 
 class Tablero:
     TAMANO_CASILLA = 16  # Son 16 píxeles
+    FPS = 8  # Fotogramas por segundo
 
     def __init__(self, ancho: int, alto: int):
         self.ancho = ancho
@@ -35,6 +37,9 @@ class Tablero:
         self.chef1 = Chef(1, 2, "jugador1")
         self.chef2 = Chef(1, 6, "jugador2")
         self.chefs = [self.chef1, self.chef2]
+
+        # NUEVO: Crear el tablero de comandas
+        self.comandas = Comandas(self.FPS)
 
         # Inicializar pyxel
         pyxel.init(
@@ -75,10 +80,47 @@ class Tablero:
             raise ValueError("El alto debe ser un número entero positivo")
         self.__alto = alto
 
+    # NUEVO: Limpiar la cocina al pasar al siguiente nivel
+    def _reiniciar_cocina(self):
+
+        # Eliminar los objetos que haya en las casillas
+        for fila in self.casillas:
+            for casilla in fila:
+                casilla.objeto_encima = None
+
+        # Devolver a los chefs a sus posiciones iniciales
+        self.chef1.x = 1
+        self.chef1.y = 2
+        self.chef2.x = 1
+        self.chef2.y = 6
+
+        # Vaciar las manos de los chefs y reiniciar su dirección
+        for chef in self.chefs:
+            chef.objeto = None
+            chef.direccion = "abajo"
+
     def _actualizar(self):
         """Método interno ejecutado en cada fotograma por Pyxel."""
         if pyxel.btn(pyxel.KEY_ESCAPE):
             pyxel.quit()
+
+        # NUEVO: Comprobar si ha terminado el servicio
+        if self.comandas.terminado():
+
+            # Si no se han cometido tres fallos, pasar al siguiente nivel
+            if self.comandas.fallos < 3 and pyxel.btnp(pyxel.KEY_RETURN):
+                self.comandas.nivel += 1
+                self.comandas.iniciar_servicio()
+                self._reiniciar_cocina()
+
+            return
+
+        # NUEVO: Actualizar los pedidos y el tiempo
+        self.comandas.actualizar()
+
+        # Detener el juego si se acaba el tiempo o se alcanzan tres fallos
+        if self.comandas.terminado():
+            return
 
         for chef in self.chefs:
             # Movimiento del chef
@@ -88,11 +130,23 @@ class Tablero:
                 casilla_delante = self._casilla_delante_chef(chef)
                 if casilla_delante is not None and casilla_delante.tipo_casilla == 0:
                     chef.mover(len(self.casillas[0]), len(self.casillas))
+
             # Interacción del chef
             casilla_delante = self._casilla_delante_chef(chef)
             if casilla_delante is not None:
-                if pyxel.btnp(chef.controles["interactuar"]):    
-                    chef.interactuar(casilla_delante)
+                if pyxel.btnp(chef.controles["interactuar"]):
+
+                    # NUEVO: Recoger el plato si el chef lo ha entregado
+                    plato = chef.interactuar(casilla_delante)
+
+                    # Comprobar si coincide con alguna comanda
+                    if plato is not None:
+                        self.comandas.entregar(plato.receta)
+
+                        # Detener el juego si se alcanzan tres fallos
+                        if self.comandas.terminado():
+                            return
+
                 if pyxel.btn(chef.controles["accion"]):
                     chef.procesar_en_estacion(casilla_delante)
 
@@ -105,6 +159,9 @@ class Tablero:
 
         for chef in self.chefs:
             chef.dibujar()
+
+        # NUEVO: Dibujar el tablero de comandas
+        self.comandas.dibujar()
 
     def _casilla_delante_chef(self, chef: Chef):
         """Calcula y devuelve la Casilla que tiene enfrente el chef."""
@@ -123,8 +180,5 @@ class Tablero:
         if 0 <= y_delante < len(self.__mapa) and 0 <= x_delante < len(self.__mapa[0]):
             return self.casillas[y_delante][x_delante]
         return None
-        
-        
-
         
             
