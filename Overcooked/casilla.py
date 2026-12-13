@@ -91,9 +91,6 @@ class Casilla:
         if self.objeto_encima != None:
             if self.tipo_casilla == 1: # Si es una encimera pintar la encimera
                 # Si tiene plato cambiar el sprite que se imprime en el objeto
-                if self.objeto_encima.es_plato():
-                    clave_sprite = "plato"
-                else:
                     clave_sprite = "mesa"
             elif self.tipo_casilla == 9 and "tabla" in self.objeto_encima._sprites: # Tabla de cortar y comprueba si tiene o no sprite de "tabla"
                 clave_sprite = "tabla"
