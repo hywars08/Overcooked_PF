@@ -2,6 +2,8 @@ import pyxel
 from casilla import Casilla
 from factory import Factory
 from objeto import Objeto
+from ingrediente import Ingrediente  # NUEVO
+from barra_progreso import BarraProgreso  # NUEVO
 
 class Chef:
     """Representa al jugador. No hereda de Objeto, sino que sostiene uno en self.objeto."""
@@ -47,7 +49,8 @@ class Chef:
 
         # Semiprivado (_): fábrica interna para generar objetos de las cajas
         self._factory = Factory()
-
+        # Barra de progreso
+        self.barra_corte = BarraProgreso(x, y, Ingrediente.TIEMPO_CORTAR)
     @property
     def x(self) -> int:
         return self.__x
@@ -108,6 +111,7 @@ class Chef:
 
     def mover(self, ancho_tablero: int, alto_tablero: int):
         """Mueve al chef una casilla en la dirección a la que mira."""
+        self.barra_corte.reiniciar()  # NUEVO: Ocultar barra si el chef se mueve
         if self.direccion == "arriba":
             self.y = max(0, self.y - Chef.VELOCIDAD)
         elif self.direccion == "abajo":
@@ -150,6 +154,8 @@ class Chef:
             self.objeto.modificar_centrado(self.direccion)
             self.objeto.dibujar(pos_x, pos_y, "mano")
 
+        #Dibujar la barra de proceso
+        self.barra_corte.dibujar(pos_x, pos_y)
     def interactuar(self, casilla_delante: Casilla):
         """Acciones que solo requieren de pulsar una vez a la tecla de acción"""
         # 1. EL CHEF TIENE LAS MANOS VACÍAS
@@ -196,6 +202,16 @@ class Chef:
                 else:
                     self.objeto = None
 
+            # NUEVO: Sartén (10) y Batidora (11)
+            elif casilla_delante.tipo_casilla in (10, 11) and self._factory.es_plato(self.objeto):
+                # Si el plato está vacío y hay una receta terminada, recogerla en el plato
+                if self.objeto.comprobar_esta_vacio() and casilla_delante.receta_lista is not None:
+                    self.objeto.servir_receta(casilla_delante.receta_lista)
+                    casilla_delante.limpiar_estacion()
+                # Si el plato tiene ingredientes, volcarlos en la sartén o batidora
+                elif len(self.objeto.contenido) > 0:
+                    casilla_delante.cargar_desde_plato(self.objeto)
+
             # NUEVO: Zona de entrega (14)
             elif casilla_delante.tipo_casilla == 14 and self._factory.es_plato(self.objeto):
 
@@ -214,3 +230,5 @@ class Chef:
     def procesar_en_estacion(self, casilla_delante: Casilla):
         if casilla_delante.tipo_casilla == 9 and casilla_delante.objeto_encima != None and self.objeto == None: # Tabla de cortar
             casilla_delante.objeto_encima.cortar()
+            # Actualizar la barra con el tiempo_cortado del ingrediente
+            self.barra_corte.actualizar(casilla_delante.objeto_encima.tiempo_cortado)

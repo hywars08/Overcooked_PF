@@ -4,6 +4,14 @@ from ingrediente import Ingrediente
 
 class Plato(Objeto):
     """Representa un plato y los ingredientes que contiene."""
+    # NUEVO: Sprites de cada receta terminada (y basura) sobre el plato
+    SPRITES_RECETAS = {
+        "gazpacho": (2, 0, 96, 16, 16),
+        "tortilla": (2, 0, 112, 16, 16),
+        "huevos_rotos": (2, 0, 128, 16, 16),
+        "basura": (2, 16, 80, 16, 16),  # <-- Pon aquí las coordenadas de tu sprite de basura en el .pyxres
+    }
+
     def __init__(self, x: int, y: int):
         super().__init__(x, y)
         # Semiprivado (_): diccionario de sprites propio del plato
@@ -52,7 +60,7 @@ class Plato(Objeto):
     def comprobar_esta_vacio(self) -> bool:
         """Indica si el plato está vacío."""
 
-        # NUEVO: Si contiene una receta terminada, el plato no está vacío
+        # NUEVO: Si contiene una receta terminada (o basura), el plato no está vacío
         if self.receta is not None:
             return False
 
@@ -67,6 +75,11 @@ class Plato(Objeto):
 
         self.__contenido.extend(comida)
 
+    # NUEVO: Poner una receta terminada (o "basura") en el plato
+    def servir_receta(self, receta: str):
+        self.__contenido = []
+        self.receta = receta
+
     def dibujar(self, x: int, y: int, posicion: str):
 
         # NUEVO: Utilizar el sprite de mesa cuando el plato está apoyado
@@ -79,6 +92,14 @@ class Plato(Objeto):
         else: # Mano
             pyxel.blt(x, y, *self._sprites[posicion], 0)
 
+        # NUEVO: Si el plato contiene una receta terminada o basura, dibujarla encima
+        if self.receta is not None and self.receta in self.SPRITES_RECETAS:
+            if posicion == "mano":
+                pyxel.blt(x + self.centrado_x, y + self.centrado_y - 2, *self.SPRITES_RECETAS[self.receta], 0)
+            else:
+                pyxel.blt(x, y - 2, *self.SPRITES_RECETAS[self.receta], 0)
+            return
+
         # 2. Dibujamos encima cada ingrediente que contenga el plato
         mover_posicion_objeto = 0
         for ingrediente in self.__contenido:
@@ -87,4 +108,3 @@ class Plato(Objeto):
 
     def es_plato(self):
         return True
-    

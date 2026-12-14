@@ -1,57 +1,5 @@
-import random
 import pyxel
-
-
-# Un pedido tiene su propio tiempo, aunque haya dos de la misma receta.
-class Pedido:
-    # Cada lista contiene las coordenadas Y de los ingredientes en el banco 2.
-    INGREDIENTES = {
-        "gazpacho": [0, 48],
-        "tortilla": [16, 48, 32],
-        "huevos rotos": [16, 32, 64]
-    }
-
-    def __init__(self, fps: int):
-        # Elegimos una receta y convertimos su tiempo a fotogramas.
-        self.receta = random.choice(list(self.INGREDIENTES))
-        if self.receta == "gazpacho":
-            self.restante = 48 * fps
-            self.puntos = 10
-        else:
-            self.restante = 60 * fps
-            self.puntos = 12
-
-    def _dibujar_icono(self, x: int):
-        # Dibujamos un plato pequeño con la comida encima.
-        pyxel.elli(x, 3, 14, 10, 7)
-        if self.receta == "gazpacho":
-            pyxel.elli(x + 2, 4, 10, 6, 8)
-            pyxel.rect(x + 6, 5, 3, 2, 11)
-        elif self.receta == "tortilla":
-            pyxel.elli(x + 1, 5, 12, 7, 4)
-            pyxel.elli(x + 1, 3, 12, 7, 10)
-            pyxel.pset(x + 5, 5, 9)
-            pyxel.pset(x + 8, 7, 9)
-        else:
-            pyxel.circ(x + 4, 7, 2, 10)
-            pyxel.circ(x + 9, 6, 2, 10)
-            pyxel.rect(x + 8, 9, 3, 2, 8)
-
-    def dibujar(self, x: int, fps: int):
-        # Arriba van el plato y el tiempo. Abajo van los ingredientes.
-        pyxel.rect(x, 1, 47, 30, 5)
-        self._dibujar_icono(x + 2)
-        segundos = (self.restante + fps - 1) // fps
-        color = 7
-        if segundos <= 10:
-            color = 8
-        pyxel.text(x + 17, 5, self.receta[:3].upper(), 6)
-        pyxel.text(x + 33, 5, str(segundos) + "s", color)
-        pyxel.rect(x + 2, 14, 43, 1, 1)
-        ingredientes = self.INGREDIENTES[self.receta]
-        inicio = x + (48 - len(ingredientes) * 16) // 2
-        for i in range(len(ingredientes)):
-            pyxel.blt(inicio + i * 16, 15, 2, 0, ingredientes[i], 16, 16, 0)
+from pedido import Pedido
 
 
 # Gestiona los pedidos, la puntuación y el reloj de los dos chefs.
@@ -73,16 +21,14 @@ class Comandas:
         self._total = 3 + self.nivel
         self._tiempo = 0
 
+    # Método que comprueba si se ha acabado la partida (dos posibilidades, el número de fallos sea 3 o mayor (perdido) o que se haya acabado el tiempo)
     def terminado(self):
         # El servicio termina al llegar a tres fallos o a los tres minutos.
         return self.fallos >= 3 or self._tiempo >= self.DURACION * self.fps
 
+    # Método que genera los pedidos siempre y cuando se hayan generado menos de 3 pedídos, la cantidad de pedídos generados sea menor que  el total posible por nivel
     def _generar_pedidos(self):
-        # Repartimos las llegadas desde el segundo 3 hasta el final del servicio.
-        while len(self.pedidos) < 3 and self._generados < self._total:
-            llegada = 3 * self.fps + self._generados * (self.DURACION - 3) * self.fps // self._total
-            if self._tiempo < llegada:
-                break
+        while (len(self.pedidos) < 3 and self._generados < self._total and self._tiempo >= 3 * self.fps + self._generados * (self.DURACION - 3) * self.fps // self._total):
             self.pedidos.append(Pedido(self.fps))
             self._generados += 1
 
@@ -118,21 +64,26 @@ class Comandas:
         self.fallos += 1
 
     def dibujar(self):
-        # Reservamos 48 píxeles por pedido y 48 para el marcador.
+        # Imprimir el fondo de las comandas (rectángulo)
         pyxel.rect(0, 0, 192, 32, 1)
+        # Recorrer todos los pedídos e ir dibujandolos
         for i in range(len(self.pedidos)):
-            self.pedidos[i].dibujar(i * 48, self.fps)
+            self.pedidos[i].dibujar(i * 48, self.fps) # Se multiplica por 48 para dejar espacio entre los pedidos y que no se solapen
 
-        segundos = self.DURACION - self._tiempo // self.fps
-        reloj = f"{segundos // 60:02d}:{segundos % 60:02d}"
-        pyxel.text(147, 3, f"Pts {self.puntos}", 10)
-        pyxel.text(147, 13, f"Fallos {self.fallos}/3", 7)
-        pyxel.text(147, 23, reloj, 11)
-        pyxel.text(172, 23, f"N{self.nivel}", 6)
+        segundos = self.DURACION - self._tiempo // self.fps # Cálculo de la duración de la ronda
+        reloj = f"{segundos // 60:02d}:{segundos % 60:02d}" # Variable que guarda el formato de como se muestra el tiempo de la ronda
+        pyxel.text(147, 3, f"Pts {self.puntos}", 10) # Imprimir los puntos
+        pyxel.text(147, 13, f"Fallos {self.fallos}/3", 7) # Imprimir los fallos cometidos
+        pyxel.text(140, 23, reloj, 11) # Imprimir el tiempo de duración de la ronda
+        pyxel.text(164, 23, f"Nivel {self.nivel}", 6) # Imprimir el nivel
 
+        # Comprueba si se ha terminado el nivel
         if self.terminado():
+            # Imprimir el mensaje de partida perdida
             pyxel.rect(22, 92, 148, 18, 1)
+
+            # Imprimir el mensaje de nivel completado o - Game Over - en función de si has cometido 3 fallos
             if self.fallos >= 3:
                 pyxel.text(78, 98, "Game over", 8)
             else:
-                pyxel.text(34, 98, "Fin de servicio - ENTER para seguir", 7)
+                pyxel.text(34, 98, "Ronda completada - ENTER para seguir", 7)

@@ -99,6 +99,11 @@ class Tablero:
             chef.objeto = None
             chef.direccion = "abajo"
 
+        # Eliminar los objetos que haya en las casillas
+            for fila in self.casillas:
+                for casilla in fila:
+                    casilla.objeto_encima = None
+                    casilla.limpiar_estacion()  # NUEVO
     def _actualizar(self):
         """Método interno ejecutado en cada fotograma por Pyxel."""
         if pyxel.btn(pyxel.KEY_ESCAPE):
@@ -112,16 +117,19 @@ class Tablero:
                 self.comandas.nivel += 1
                 self.comandas.iniciar_servicio()
                 self._reiniciar_cocina()
-
             return
-
         # NUEVO: Actualizar los pedidos y el tiempo
         self.comandas.actualizar()
 
         # Detener el juego si se acaba el tiempo o se alcanzan tres fallos
         if self.comandas.terminado():
             return
-
+        
+        # NUEVO: Actualizar automáticamente el cocinado de sartenes (10) y batidoras (11)
+        for fila in self.casillas:
+            for casilla in fila:
+                if casilla.tipo_casilla in (10, 11):
+                    casilla.procesar_estacion()
         for chef in self.chefs:
             # Movimiento del chef
             if (pyxel.btn(chef.controles["arriba"]) or pyxel.btn(chef.controles["abajo"]) or

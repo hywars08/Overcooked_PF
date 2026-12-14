@@ -1,10 +1,15 @@
 import pyxel
 from objeto import Objeto
+from factory import Factory  # NUEVO
+from barra_progreso import BarraProgreso  # NUEVO
 
 class Casilla:
     """Representa cada celda del mapa. No hereda de Objeto, sino que puede contener uno encima."""
     TAMANO = 16
     ESPACIO_COMANDAS = 32
+    # NUEVO: Tiempos de cocinado en fotogramas (a 8 FPS: 24 = 3s, 40 = 5s)
+    TIEMPO_BATIDORA = 24
+    TIEMPO_SARTEN = 40
 
     SPRITES = {
         0: (1, 0, 0, TAMANO, TAMANO),    # Suelo normal
@@ -24,11 +29,30 @@ class Casilla:
         14: (1, 48, 80, TAMANO, TAMANO), # Entrega
     }
 
+    # Sprites de las recetas terminadas para dibujar en sartén y batidora
+    SPRITES_RECETAS = {
+        "gazpacho": (2, 0, 96, TAMANO, TAMANO),
+        "tortilla": (2, 0, 112, TAMANO, TAMANO),
+        "huevos_rotos": (2, 0, 128, TAMANO, TAMANO),
+    }
+
     def __init__(self, x: int, y: int, tipo_casilla: int):
         self.x = x
         self.y = y
         self.tipo_casilla = tipo_casilla
         self.objeto_encima = None  # Guarda un Objeto (Plato/Ingrediente) o None
+
+        # Atributos que controlan el estado de la batidora / sarten
+        self._factory = Factory()
+        self.receta_cocinando = None
+        self.receta_lista = None
+        self.tiempo_cocinado = 0
+
+        # En función de si estas haciendo una receta en la batidora o la estás haciendo en la sarten se imprime una barra de progreso diferente (cambia el tiempo de utilización)
+        if self.tipo_casilla == 11:
+            self.barra = BarraProgreso(x, y, Casilla.TIEMPO_BATIDORA)
+        else:
+            self.barra = BarraProgreso(x, y, Casilla.TIEMPO_SARTEN)
 
     @property
     def x(self) -> int:
@@ -81,13 +105,67 @@ class Casilla:
         self.objeto_encima = None
         return objeto
 
+    # Método que limpia la estación (batidora o sartén) = reiniciar todos los atributos al estado inicial
+    def limpiar_estacion(self):
+        self.receta_cocinando = None 
+        self.receta_lista = None
+        self.tiempo_cocinado = 0
+        self.barra.reiniciar()
+
+    # Recibir los ingredientes desde un plato
+    def cargar_desde_plato(self, plato):
+        # Comprobacion de que la acción es posible
+        # Salir del método si ya hay tiene un receta creada o esta cocinandose algo
+        if self.receta_cocinando is not None or self.receta_lista is not None:
+            return 
+        # Salir del método si el plato esta vacío
+        if len(plato.contenido) == 0:
+            return
+
+        # Comprobar si la receta es válida o no
+        receta = self._factory.obtener_receta(self.tipo_casilla, plato.contenido)
+
+        # Vaciar el plato
+        plato.vaciar()
+
+        # Si la receta existe 
+        if receta is not None:
+            self.receta_cocinando = receta # Guardar el nombre de la receta
+
+            # Reiniciar los valores iniciales para comenzar a realizarse la receta
+            self.tiempo_cocinado = 0
+            self.barra.reiniciar()
+        # Si la receta no existe
+        else:
+            plato.servir_receta("basura")
+
+    # Método que controla el procesamiento de las recetas en las estaciones (batidora o sartén)
+    def procesar_estacion(self):
+        # Comprobar si hay alguna receta cocinandose
+        if self.receta_cocinando is not None:
+            self.tiempo_cocinado += 1 # Sumar un frame al tiempo de cocción de la receta
+            self.barra.actualizar(self.tiempo_cocinado) # Actualuzar la barra de progreso
+
+            # En función de en que casilla este (batidora o sarten) fijar un tiempo de cocción diferente para cada estación
+            if self.tipo_casilla == 11:
+                tiempo_necesario = Casilla.TIEMPO_BATIDORA
+            else:
+                tiempo_necesario = Casilla.TIEMPO_SARTEN
+
+            # Comprobar si se ha acabado la receta o no
+            if self.tiempo_cocinado >= tiempo_necesario:
+                self.receta_lista = self.receta_cocinando
+                self.receta_cocinando = None
+                self.tiempo_cocinado = 0
+                self.barra.reiniciar()
+
     def dibujar(self):
         pos_x = self.x * self.TAMANO
         pos_y = (self.y * self.TAMANO) + self.ESPACIO_COMANDAS
         clave_sprite = ""
-        # 1. Imprimir la casilla
+        # Imprimir la casilla
         pyxel.blt(pos_x, pos_y, *self.SPRITES[self.tipo_casilla])
-        # 2. Imprimir encima el objeto si tuviera uno
+        # Imprimir encima el objeto si tuviera uno
         if self.objeto_encima != None:
             if self.tipo_casilla == 1: # Si es una encimera pintar la encimera
                 # Si tiene plato cambiar el sprite que se imprime en el objeto
@@ -96,6 +174,15 @@ class Casilla:
                 clave_sprite = "tabla"
                 
             self.objeto_encima.dibujar(pos_x, pos_y, clave_sprite)
-            
-        
-    
+
+        # En caso de que se este cocinando una receta, mostrar la barra de progreso
+        # Comprobar si es la batidora o la sartén
+        elif self.tipo_casilla == 10 or self.tipo_casilla == 11:
+            # Si la receta está lista
+            if self.receta_lista is not None:
+                # Imprimir el sprite de las recetas
+                pyxel.blt(pos_x, pos_y - 2, *self.SPRITES_RECETAS[self.receta_lista], 0)
+            # Si la receta se esta cocinando
+            elif self.receta_cocinando is not None:
+                # Imprimir la barra de progreso
+                self.barra.dibujar(pos_x, pos_y)
