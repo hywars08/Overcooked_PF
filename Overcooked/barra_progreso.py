@@ -2,7 +2,6 @@ import pyxel
 from objeto import Objeto
 
 class BarraProgreso(Objeto):
-    """Barra visual que muestra el progreso de corte o cocinado. Hereda de Objeto."""
     ANCHO = 12
     ALTO = 2
 
@@ -12,7 +11,6 @@ class BarraProgreso(Objeto):
         self.tiempo_actual = 0
 
     def actualizar(self, tiempo_actual: int):
-        """Actualiza el progreso actual."""
         self.tiempo_actual = tiempo_actual
 
     def reiniciar(self):

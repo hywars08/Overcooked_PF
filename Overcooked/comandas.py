@@ -86,4 +86,4 @@ class Comandas:
             if self.fallos >= 3:
                 pyxel.text(78, 98, "Game over", 8)
             else:
-                pyxel.text(34, 98, "Ronda completada - ENTER para seguir", 7)
+                pyxel.text(24, 98, "Ronda completada - ENTER para seguir", 7)
