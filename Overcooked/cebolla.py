@@ -1,7 +1,7 @@
 from ingrediente import Ingrediente
 
+# Representa una cebolla entera o cortada
 class Cebolla(Ingrediente):
-    """Representa una cebolla entera, cortada o triturada."""
     def __init__(self, x: int, y: int):
         super().__init__(x, y)
         # Ajusta las coordenadas (u, v) según tu archivo my_resource.pyxres
@@ -31,8 +31,3 @@ class Cebolla(Ingrediente):
             "derecha": (7, 0),
             "izquierda": (-1, 0)
         }
-
-    def triturar(self):
-        # La batidora tritura la cebolla tal como llega.
-        if self.estado in ("crudo", "cortado"):
-            self.estado = "triturado"

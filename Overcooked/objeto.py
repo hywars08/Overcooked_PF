@@ -1,5 +1,5 @@
+# Clase base para cualquier elemento manipulable (Plato e Ingrediente)
 class Objeto:
-    """Clase base para cualquier elemento manipulable (Plato e Ingrediente)."""
     TAMANO = 16
     ESPACIO_COMANDAS = 32
 
@@ -18,6 +18,7 @@ class Objeto:
             "izquierda": (0, 0),
             "arriba": (0, 0),
         }
+
     @property
     def x(self) -> int:
         return self.__x
@@ -62,8 +63,8 @@ class Objeto:
             raise TypeError("El centrado_y debe ser un entero")
         self.__centrado_y = centrado_y
 
+    # Actualiza centrado_x y centrado_y según 'mesa' o la dirección del chef
     def modificar_centrado(self, posicion: str):
-        """Actualiza centrado_x y centrado_y según 'mesa' o la dirección del chef."""
         if posicion == "mesa":
             self.centrado_x = self._ajustes_centrado["mesa"][0]
             self.centrado_y = self._ajustes_centrado["mesa"][1]
@@ -80,9 +81,10 @@ class Objeto:
             self.centrado_x = self._ajustes_centrado["arriba"][0]
             self.centrado_y = self._ajustes_centrado["arriba"][1]
 
+    # Método que obliga a las subclases a implementar el dibujado
     def dibujar(self, x: int, y: int, posicion: str):
         raise NotImplementedError("Las subclases de Objeto deben implementar dibujar()")
 
     # Método del que van a heredar todos los objetos que solo devolvera -> true si es un plato (polimorfismo)
     def es_plato(self):
-        return False 
+        return False

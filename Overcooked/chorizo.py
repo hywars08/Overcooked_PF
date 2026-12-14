@@ -1,7 +1,7 @@
 from ingrediente import Ingrediente
 
+# Representa un chorizo entero o cortado
 class Chorizo(Ingrediente):
-    """Representa un chorizo entero o cortado."""
     def __init__(self, x: int, y: int):
         super().__init__(x, y)
         # Ajusta las coordenadas (u, v) según tu archivo my_resource.pyxres

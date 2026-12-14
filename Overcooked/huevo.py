@@ -1,7 +1,7 @@
 from ingrediente import Ingrediente
 
+# Representa un huevo crudo o cocinado
 class Huevo(Ingrediente):
-    """Representa un huevo crudo o cocinado."""
     def __init__(self, x: int, y: int):
         super().__init__(x, y)
         # Ajusta las coordenadas (u, v) según tu archivo my_resource.pyxres
@@ -23,4 +23,3 @@ class Huevo(Ingrediente):
             "derecha": (7, 0),
             "izquierda": (-1, 0),
         }
-
