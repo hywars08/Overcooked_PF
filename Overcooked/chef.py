@@ -35,7 +35,7 @@ class Chef:
                 "abajo": pyxel.KEY_DOWN,
                 "izquierda": pyxel.KEY_LEFT,
                 "derecha": pyxel.KEY_RIGHT,
-                "interactuar": pyxel.KEY_RCTRL,
+                "interactuar": pyxel.KEY_RETURN,
                 "accion": pyxel.KEY_RSHIFT
             }
             self._sprite_x = 48
